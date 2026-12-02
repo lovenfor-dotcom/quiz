@@ -1,15 +1,17 @@
 services:
   quizneo:
-    build: .
+    image: ghcr.io/lovenfor-dotcom/quiz:latest
     container_name: quizneo
     restart: unless-stopped
     ports:
       - "8098:8098"
+    env_file:
+      - .env
     environment:
       - PORT=8098
       - NODE_ENV=production
-      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-quizneo1234}
-      - SESSION_SECRET=${SESSION_SECRET:-change-this-random-secret-key}
       - DB_PATH=/app/data/quizneo.db
     volumes:
       - ./data:/app/data
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"

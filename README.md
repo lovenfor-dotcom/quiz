@@ -24,7 +24,7 @@ npm start
    ```bash
    sudo docker login ghcr.io -u lovenfor-dotcom -p <GITHUB_PAT>
    ```
-3. NAS 폴더(예: `/volume1/docker/quizneo`)에 `docker-compose.nas.yml`과 `.env`(`ADMIN_PASSWORD`, `SESSION_SECRET` 변경) 파일을 배치하고 Container Manager에서 실행합니다.
+3. NAS 폴더(예: `/volume1/docker/quizneo`)에 `docker-compose.yml`과 `.env`(`.env.example`을 복사해 `ADMIN_PASSWORD`, `SESSION_SECRET` 변경) 파일을 배치하고 Container Manager에서 실행합니다.
    - `com.centurylinklabs.watchtower.enable=true` 라벨이 적용되어 있어, 실행 중인 Watchtower가 새 이미지를 감지하면 자동으로 교체합니다.
 4. 내부 포트 **8098**로 서비스 기동 (`http://<NAS_IP>:8098`)
 5. *(HTTPS 역방향 프록시 사용 시)* 제어판 → 로그인 포털 → 고급 → 역방향 프록시 → **사용자 지정 헤더 → 생성 → WebSocket** 추가 필수
