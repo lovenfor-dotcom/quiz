@@ -11,7 +11,8 @@
 | **프로젝트명** | **QuizNeo** |
 | **핵심 콘셉트** | 1단계 **문항 출제(학생 참여형)** → 2단계 **퀴즈 챌린지(교사 주도 실시간 동시 풀이)** |
 | **주요 사용자** | **관리자(교사)**: PC 웹 브라우저 (화면 공유/프로젝터 출력 고려)<br>**학생**: 개인 태블릿 (터치 인터페이스 최적화) |
-| **배포 환경** | **Synology NAS DS220+** Container Manager (Docker 단일 컨테이너, 내부 포트 **8098**) |
+| **배포 환경** | **Synology NAS DS220+** Container Manager (Docker 단일 컨테이너, 내부 포트 **8098**, GitHub Actions GHCR + Watchtower 자동 배포) |
+| **PWA 지원** | Android Chrome **WebAPK** (`manifest.webmanifest`, `sw.js`, PNG 192/512/maskable 아이콘, 원터치 앱 설치 버튼) 및 iPadOS 홈 화면 추가 지원 |
 | **디자인 톤** | 밝고 경쾌한 교실 친화형 UI (블루킷/카훗 스타일), 교사 화면 사운드(BGM/효과음) ON/OFF 토글 |
 
 ---

@@ -66,7 +66,19 @@ app.use('/api/public', createPublicRouter(socketManager));
 
 // Serve built React frontend in production (single-container NAS deployment)
 if (fs.existsSync(config.clientDistPath)) {
-  app.use(express.static(config.clientDistPath));
+  app.use(
+    express.static(config.clientDistPath, {
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith('sw.js')) {
+          res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+          res.setHeader('Service-Worker-Allowed', '/');
+        } else if (filePath.endsWith('manifest.webmanifest')) {
+          res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-cache');
+        }
+      },
+    })
+  );
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api') || req.path.startsWith('/socket.io')) {
       next();

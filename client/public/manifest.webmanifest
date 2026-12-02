@@ -1,0 +1,35 @@
+{
+  "id": "/",
+  "name": "QuizNeo — 우리 반 실시간 퀴즈 챌린지",
+  "short_name": "QuizNeo",
+  "description": "학생들이 직접 문항을 출제하고 실시간 퀴즈 챌린지를 즐기는 수업용 앱",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#eef2ff",
+  "theme_color": "#4f46e5",
+  "categories": ["education", "games"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

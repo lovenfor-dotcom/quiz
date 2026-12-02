@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { Session } from '@quizneo/shared';
-import { ArrowRight, RefreshCw, ShieldCheck, Sparkles, Users } from 'lucide-react';
+import { ArrowRight, Download, RefreshCw, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { api } from '../lib/api';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
 
 const STATUS_BADGE: Record<string, { label: string; cls: string }> = {
   AUTHORING: { label: '문항 출제 중', cls: 'bg-indigo-100 text-indigo-700' },
@@ -17,6 +22,30 @@ export function HomePage() {
   const navigate = useNavigate();
   const [sessions, setSessions] = useState<Session[]>([]);
   const [loading, setLoading] = useState(true);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    const installedHandler = () => setInstallPrompt(null);
+    window.addEventListener('beforeinstallprompt', handler);
+    window.addEventListener('appinstalled', installedHandler);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handler);
+      window.removeEventListener('appinstalled', installedHandler);
+    };
+  }, []);
+
+  const handleInstallApp = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const choice = await installPrompt.userChoice;
+    if (choice.outcome === 'accepted') {
+      setInstallPrompt(null);
+    }
+  };
 
   const load = async () => {
     setLoading(true);
@@ -47,13 +76,25 @@ export function HomePage() {
           </div>
         </div>
 
-        <Link
-          to="/admin"
-          className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-600 shadow-sm hover:border-indigo-300 hover:text-indigo-700"
-        >
-          <ShieldCheck className="h-4 w-4" />
-          교사 관리자
-        </Link>
+        <div className="flex items-center gap-2">
+          {installPrompt && (
+            <button
+              type="button"
+              onClick={handleInstallApp}
+              className="inline-flex items-center gap-1.5 rounded-2xl bg-indigo-600 px-3.5 py-2 text-sm font-bold text-white shadow-sm hover:bg-indigo-700 active:scale-[0.98] cursor-pointer"
+            >
+              <Download className="h-4 w-4" />
+              앱 설치
+            </button>
+          )}
+          <Link
+            to="/admin"
+            className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-600 shadow-sm hover:border-indigo-300 hover:text-indigo-700"
+          >
+            <ShieldCheck className="h-4 w-4" />
+            교사 관리자
+          </Link>
+        </div>
       </header>
 
       <main className="mx-auto max-w-4xl px-5 pb-16 pt-4">
