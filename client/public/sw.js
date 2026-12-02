@@ -1,11 +1,5 @@
-const CACHE_NAME = 'quizneo-pwa-v1';
-const PRECACHE_URLS = [
-  '/',
-  '/manifest.webmanifest',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/icon-512-maskable.png',
-];
+const CACHE_NAME = 'quizneo-pwa-v2';
+const PRECACHE_URLS = ['/'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -33,11 +27,13 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // Never intercept API calls, Socket.IO, or cross-origin requests
+  // Never intercept API, Socket.IO, manifest, sw.js, or cross-origin requests
   if (
     url.origin !== self.location.origin ||
     url.pathname.startsWith('/api/') ||
-    url.pathname.startsWith('/socket.io')
+    url.pathname.startsWith('/socket.io') ||
+    url.pathname === '/manifest.webmanifest' ||
+    url.pathname === '/sw.js'
   ) {
     return;
   }
@@ -47,8 +43,10 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/', copy)).catch(() => {});
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('/', copy)).catch(() => {});
+          }
           return response;
         })
         .catch(() => caches.match('/').then((cached) => cached || Response.error()))
@@ -56,7 +54,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets (/assets/*, /icons/*, manifest): Cache-First with background update
+  // Static assets (/assets/*, /icons/*): Cache-First with safe fallback
   event.respondWith(
     caches.match(request).then((cached) => {
       const networkFetch = fetch(request)
@@ -67,7 +65,7 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => cached);
+        .catch(() => cached || Response.error());
 
       return cached || networkFetch;
     })
